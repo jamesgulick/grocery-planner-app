@@ -1,12 +1,25 @@
 # Grocery Planner
 
-Plan a week of family dinners, check what's in the cupboards, and turn it into a grocery pickup order — on your phone, with no account and no server.
+**Plan a week of family dinners where everyone eats differently.** The planner checks each night against who's home, who won't eat what and the leftovers you'll have, then turns the week into a grocery pickup order. It runs in your phone's browser: no server, no account, no AI required.
 
 <p align="center"><img src="docs/images/home.png" width="270" alt="Home: tonight's dinner and the week ahead"> <img src="docs/images/meals.png" width="270" alt="Plan › Meals: each day with its dishes"> <img src="docs/images/inventory.png" width="270" alt="Plan › Inventory: walking the pantry"></p>
 
 **Try it:** open **https://jamesgulick.github.io/grocery-planner-app/** on your phone and tap **Start with example data**. Everything you do stays in your own browser.
 
----
+
+## Why this one
+
+- **Everyone eats, every night.** Planning starts from who's home and who won't eat what, counting leftovers, and adds a side only when someone needs one.
+- **Predictable and explainable.** The same week in gives the same plan out. Every pick shows its reasons, and Week check reviews a week you built yourself.
+- **Planned around your real week:** time to cook each night, weather and grill season, away dates, and plans that end on your shopping day.
+- **Nothing to install.** Open a web page and go. No Docker, sign-up or API key; your data stays in your browser.
+
+## When something else fits better
+
+If you mainly want a recipe library that imports recipes from a link, a shared shopping list across several people, or recipe quantities scaled for you, look at [Mealie](https://github.com/mealie-recipes/mealie), [Tandoor](https://github.com/TandoorRecipes/recipes), [KitchenOwl](https://github.com/TomBursch/kitchenowl) or, for pantry stock and expiry dates, [Grocy](https://github.com/grocy/grocy). They're excellent at those things, and this app doesn't try to be them.
+
+
+
 
 ## Who it's for
 
