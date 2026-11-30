@@ -55,3 +55,14 @@ VALIDATION-LOG*.md
 
 # collaboration handoff brief (working notes about the owner) — a working file
 WORKING-WITH-JAMES.md
+
+# more design/working docs handed between chats (top level only, so docs/ stays tracked)
+/BRIEF-*.md
+/HELP-*.md
+/NOTE-*.md
+/AUDIT-*.md
+/REVIEW-*.md
+/RULING-*.md
+/RULINGS-*.md
+/SKILL-*.md
+/SCREEN-AUDIT-NOTES.md
