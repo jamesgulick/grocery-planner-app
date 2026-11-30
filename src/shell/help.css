@@ -1,0 +1,94 @@
+/* Settings › Help (Help v2, 11/30): a card of expanding rows; topic 3's planner sieve and
+   topic 8's _meta examples come from the board "Help visuals" (A and B). */
+
+.help { background: var(--surface); border-radius: var(--radius-group); overflow: hidden; }
+.help-topic { position: relative; }
+.help-topic + .help-topic::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--divider); pointer-events: none; }
+.help-topic > .ui-row .ui-chevron-icon { transition: transform var(--glide-time); }
+.help-topic.is-open > .ui-row { font-weight: 600; }
+.help-topic.is-open > .ui-row .ui-chevron-icon { transform: rotate(90deg); }
+
+.help-body { padding: 0 var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--meta-size); line-height: 1.45; color: var(--text-soft); }
+.help-body p { margin: 0; }
+.help-body strong { color: var(--text); font-weight: 600; }
+.help-body code { font-family: var(--mono); font-size: 0.92em; background: var(--code-bg); border-radius: 4px; padding: 0 3px; }
+.help-num { display: grid; grid-template-columns: 1.4em 1fr; }
+.help-sub { padding-left: 1.4em; display: flex; flex-direction: column; gap: var(--space-1); }
+.help-sub > p { display: grid; grid-template-columns: 1em 1fr; }
+.help-sub > p::before { content: "·"; color: var(--text-muted); }
+.help-head { color: var(--text); font-weight: 600; margin-top: var(--space-2) !important; }
+.help-link { align-self: flex-start; font-size: var(--meta-size); }
+
+/* ── Topic 8: one row per job, one open at a time (board B) ── */
+.help-jobs { display: flex; flex-direction: column; gap: 6px; }
+.help-job { border: 1px solid var(--help-card-border); border-radius: 10px; background: var(--surface); }
+.help-job > button { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--touch); padding: 0 var(--space-3); font: inherit; font-size: var(--meta-size); font-weight: 600; color: var(--text); background: none; border: 0; text-align: left; cursor: pointer; }
+.help-job > button > span:first-child { flex: 1; }
+.help-job > button .ui-chevron-icon { transition: transform var(--glide-time); }
+.help-job.is-open > button .ui-chevron-icon { transform: rotate(90deg); }
+.help-job > button:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; border-radius: 10px; }
+.help-job-body { padding: 0 var(--space-3) var(--space-3); }
+.help-code { margin: 0; padding: 10px var(--space-3); background: var(--code-bg); border-radius: var(--radius-seg); font: var(--code-size)/var(--code-line) var(--mono); color: var(--text); white-space: pre-wrap; word-break: break-word; }
+.help-job-note { font-size: var(--caption-size); line-height: var(--caption-line); color: var(--text-muted); margin-top: 6px !important; }
+
+/* ── Topic 3: the planner sieve (board A, about 32s, plays once) ── */
+.help-sieve-wrap { margin: var(--space-1) calc(-1 * var(--space-2)) 0; display: flex; flex-direction: column; align-items: center; }
+.sv { position: relative; width: var(--sieve-w); height: var(--sieve-h); background: var(--sieve-bg); border-radius: var(--radius-control); overflow: hidden; }
+.sv-ly { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px dashed var(--sieve-line); }
+.sv-lyl { position: absolute; left: 10px; font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: .02em; text-transform: uppercase; line-height: 1.2; }
+.sv-cd { position: absolute; width: 104px; height: 30px; border-radius: 15px; background: var(--surface); border: 1px solid var(--sieve-card-border); box-shadow: var(--sieve-card-shadow); font-size: 12.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; color: var(--text); opacity: 0; }
+.sv-tg { position: absolute; font-size: 11px; line-height: 1.25; color: var(--sieve-out-text); background: var(--sieve-out-bg); border-radius: 6px; padding: 3px 6px; opacity: 0; max-width: 150px; }
+.sv-ar { position: absolute; font-size: 11px; font-weight: 700; opacity: 0; white-space: nowrap; }
+.sv-up { color: var(--action); }
+.sv-down { color: var(--sieve-lean-down); }
+.sv-slot { position: absolute; left: 111px; top: 352px; width: 104px; height: 34px; border-radius: 10px; border: 1.5px dashed var(--sieve-slot); box-sizing: border-box; }
+.sv-day { position: absolute; left: 62px; top: 362px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+.sv-ck { position: absolute; width: 16px; height: 16px; border-radius: 8px; background: var(--sieve-check-bg); color: var(--action); font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; opacity: 0; }
+.help-sieve-foot { width: var(--sieve-w); display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-1); }
+.help-sieve-foot span { font-size: var(--caption-size); color: var(--text-muted); }
+.help-sieve-foot .ui-link { font-size: var(--label-size); }
+
+@keyframes sv-a{0%{opacity:0;transform:translateY(-40px)}0.62%{opacity:1}4.06%{transform:translateY(0)}5.00%{transform:translate(0,0)}5.31%{transform:translate(-4px,0)}5.62%{transform:translate(4px,0)}5.94%{transform:translate(0,0);opacity:1}6.88%{opacity:.45}17.19%{opacity:.45;transform:translate(0,0)}19.38%,100%{opacity:0;transform:translate(-150px,10px)}}
+@keyframes sv-ta{0%,5.31%{opacity:0}6.56%,17.19%{opacity:1}18.75%,100%{opacity:0}}
+@keyframes sv-b{0%,18.75%{opacity:0;transform:translateY(-110px)}19.38%{opacity:1}22.81%{transform:translateY(0)}23.75%{transform:translate(0,0)}24.06%{transform:translate(-4px,0)}24.38%{transform:translate(4px,0)}24.69%{transform:translate(0,0);opacity:1}25.62%{opacity:.45}35.94%{opacity:.45;transform:translate(0,0)}38.12%,100%{opacity:0;transform:translate(150px,10px)}}
+@keyframes sv-tb{0%,24.06%{opacity:0}25.31%,35.94%{opacity:1}37.50%,100%{opacity:0}}
+@keyframes sv-c{0%,37.50%{opacity:0;transform:translateY(-180px)}38.12%{opacity:1}41.56%{transform:translateY(0)}42.50%{transform:translate(0,0)}42.81%{transform:translate(-4px,0)}43.12%{transform:translate(4px,0)}43.44%{transform:translate(0,0);opacity:1}44.38%{opacity:.45}54.69%{opacity:.45;transform:translate(0,0)}56.88%,100%{opacity:0;transform:translate(-150px,10px)}}
+@keyframes sv-tc{0%,42.81%{opacity:0}44.06%,54.69%{opacity:1}56.25%,100%{opacity:0}}
+@keyframes sv-d{0%,56.25%{opacity:0;transform:translateY(-250px)}56.88%{opacity:1}60.31%{transform:translateY(0)}89.38%{transform:translateY(0)}92.50%,100%{transform:translate(11px,108px);opacity:1}}
+@keyframes sv-e{0%,56.25%{opacity:0;transform:translateY(-250px)}56.88%{opacity:1}60.31%{transform:translateY(0);opacity:1}62.81%{opacity:1}64.38%,74.06%{transform:translateY(0);opacity:.45}76.25%,100%{transform:translateY(14px);opacity:0}}
+@keyframes sv-u2{0%,61.56%{opacity:0}62.81%,74.06%{opacity:1}75.63%,100%{opacity:0}}
+@keyframes sv-u1{0%,76.88%{opacity:0}78.12%,89.38%{opacity:1}90.94%,100%{opacity:0}}
+@keyframes sv-sl{0%,91.88%{border-color:var(--sieve-slot);background:transparent}92.81%,100%{border-color:var(--action);background:var(--sieve-slot-on)}}
+/* ✓ where a meal passed a rule; a knocked-out meal's ✓s fade with it. Played once, the
+   winner's ✓s stay (on the board's loop they fade out to restart). */
+@keyframes sv-q1{0%,21.78%{opacity:0}22.16%,35.94%{opacity:1}37.81%,100%{opacity:0}}
+@keyframes sv-q2{0%,39.34%{opacity:0}39.72%,54.69%{opacity:1}56.56%,100%{opacity:0}}
+@keyframes sv-q3{0%,40.94%{opacity:0}41.31%,54.69%{opacity:1}56.56%,100%{opacity:0}}
+@keyframes sv-q4{0%,57.59%{opacity:0}57.97%,100%{opacity:1}}
+@keyframes sv-q5{0%,58.72%{opacity:0}59.09%,100%{opacity:1}}
+@keyframes sv-q6{0%,59.84%{opacity:0}60.22%,100%{opacity:1}}
+@keyframes sv-q7{0%,57.59%{opacity:0}57.97%,74.06%{opacity:1}75.94%,100%{opacity:0}}
+@keyframes sv-q8{0%,58.72%{opacity:0}59.09%,74.06%{opacity:1}75.94%,100%{opacity:0}}
+@keyframes sv-q9{0%,59.84%{opacity:0}60.22%,74.06%{opacity:1}75.94%,100%{opacity:0}}
+@keyframes sv-qa{0%,90.59%{opacity:0}90.97%,100%{opacity:1}}
+
+.sv.go .sv-k1{animation:sv-a var(--sieve-time) linear both}.sv.go .sv-g1{animation:sv-ta var(--sieve-time) linear both}
+.sv.go .sv-k2{animation:sv-b var(--sieve-time) linear both}.sv.go .sv-g2{animation:sv-tb var(--sieve-time) linear both}
+.sv.go .sv-k3{animation:sv-c var(--sieve-time) linear both}.sv.go .sv-g3{animation:sv-tc var(--sieve-time) linear both}
+.sv.go .sv-k4{animation:sv-d var(--sieve-time) linear both}.sv.go .sv-k5{animation:sv-e var(--sieve-time) linear both}
+.sv.go .sv-u1{animation:sv-u1 var(--sieve-time) linear both}.sv.go .sv-u2{animation:sv-u2 var(--sieve-time) linear both}
+.sv.go .sv-slot{animation:sv-sl var(--sieve-time) linear both}
+.sv.go .q1{animation:sv-q1 var(--sieve-time) linear both}.sv.go .q2{animation:sv-q2 var(--sieve-time) linear both}
+.sv.go .q3{animation:sv-q3 var(--sieve-time) linear both}.sv.go .q4{animation:sv-q4 var(--sieve-time) linear both}
+.sv.go .q5{animation:sv-q5 var(--sieve-time) linear both}.sv.go .q6{animation:sv-q6 var(--sieve-time) linear both}
+.sv.go .q7{animation:sv-q7 var(--sieve-time) linear both}.sv.go .q8{animation:sv-q8 var(--sieve-time) linear both}
+.sv.go .q9{animation:sv-q9 var(--sieve-time) linear both}.sv.go .qa{animation:sv-qa var(--sieve-time) linear both}
+
+/* Reduce Motion: no animation, only the last scene (the winner on Thu, its ✓s). */
+@media (prefers-reduced-motion: reduce) {
+  .sv.go * { animation: none !important; }
+  .sv.go .sv-k4 { opacity: 1; transform: translate(11px, 108px); }
+  .sv.go .q4, .sv.go .q5, .sv.go .q6, .sv.go .qa { opacity: 1; }
+  .sv.go .sv-slot { border-color: var(--action); background: var(--sieve-slot-on); }
+  .help-sieve-foot .ui-link { display: none; }
+}

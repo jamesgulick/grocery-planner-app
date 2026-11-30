@@ -79,7 +79,7 @@ export function SettingsSheet({ db, persistDB, onClose }) {
   );
   if (page === "help") return (
     <Sheet tall title="Help" onClose={onClose} onBack={back} backLabel="Settings">
-      <div className="shell-legacy"><ManageHelp /></div>
+      <ManageHelp />
     </Sheet>
   );
 

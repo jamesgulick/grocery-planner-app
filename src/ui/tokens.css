@@ -190,6 +190,25 @@
   --count-size: 26px;
   --caption-size: 12px;                   /* the count's change line under its label */
   --caption-line: 16px;
+  /* Help (board "Help visuals", 11/30): the planner sieve (A) and the _meta examples (B). */
+  --sieve-w: 326px;
+  --sieve-h: 400px;
+  --sieve-time: 32s;
+  --sieve-bg: #FAFAF7;
+  --sieve-line: #CFCFCA;                  /* a rule's dashed line */
+  --sieve-card-border: #D6D6D1;
+  --sieve-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --sieve-out-text: #B42318;              /* why a meal dropped out */
+  --sieve-out-bg: #FDECEA;
+  --sieve-lean-down: #B54708;             /* a lean against */
+  --sieve-slot: #B9C4BE;                  /* the day's empty slot */
+  --sieve-slot-on: #EAF2EC;               /* the slot once the winner lands */
+  --sieve-check-bg: #E3F0E6;              /* ✓ where a meal passed a rule */
+  --help-card-border: #E2E2DE;            /* a job's row in the AI topic */
+  --code-bg: #F3F3EF;
+  --mono: ui-monospace, Menlo, monospace;
+  --code-size: 11.5px;
+  --code-line: 1.45;
 }
 
 html, body {
