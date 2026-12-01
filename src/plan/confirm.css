@@ -12,6 +12,9 @@
 .cf-card > * + * { border-top: 1px solid var(--divider); }
 .cf-panel { padding: 0 var(--space-4); }
 .cf-panel .item-panel { border-bottom: 0 !important; }
+/* By meal (12/1, board "Confirm › By meal"): the meal's ingredients not on the order when you arrived. */
+.cf-note { margin: 0; padding: var(--space-3) var(--space-4); font-size: var(--confirm-note-size); line-height: var(--confirm-note-line); color: var(--text-muted); }
+.cf-note strong { font-weight: 600; }
 
 .cf-row { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-3); min-height: var(--confirm-row-h); padding: var(--space-2) var(--space-1) var(--space-2) var(--space-4); cursor: pointer; transition: opacity 0.2s; }
 .cf-row.is-off { opacity: 0.5; }

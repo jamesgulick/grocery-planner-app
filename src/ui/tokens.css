@@ -113,6 +113,7 @@
   --ord-shared-h: 40px;                   /* Order's shared-item rows */
   --ord-manual-h: 130px;                  /* Order: the text box when copying is blocked */
   --confirm-row-h: 60px;                  /* Confirm rows (board "Plan, confirm the order") */
+  --confirm-note-size: 13.5px; --confirm-note-line: 18px;   /* By meal "Not ordering:" note (board "Confirm › By meal", 12/1) */
   --confirm-amount-w: 88px;               /* Confirm: this week's amount while editing */
   --confirm-more-w: 40px;
   --rate-name-w: 64px;                    /* the rate sheet: a person's name before their Likes · Fine · Won't eat */

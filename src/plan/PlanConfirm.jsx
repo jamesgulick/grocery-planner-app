@@ -23,6 +23,7 @@ function PlanConfirm({ headSlot, onOpenMeal, onOpenItem, registerHeld, inFlow, r
   const [copied, setCopied]     = useState(false);
   const [manualBatch, setManualBatch] = useState(null); // { text } when clipboard fails
   const [editId, setEditId]     = useState(null);        // item whose "⋯ edit" panel is open
+  const [editAt, setEditAt]     = useState(null);        // ...and the group it was opened in (an item can repeat across By meal groups)
   const [pending, setPending]   = useState({});          // its Buy / place choice, applied when the panel closes (11/24)
 
   const activePlan         = getActivePlan(db);
@@ -91,7 +92,7 @@ function PlanConfirm({ headSlot, onOpenMeal, onOpenItem, registerHeld, inFlow, r
     if (editId && Object.keys(patch).length) updateItem(editId, patch);
     setPending({});
   };
-  const openPanel = id => { applyPending(); setEditId(editId === id ? null : id); };
+  const openPanel = (id, at) => { applyPending(); const same = editId === id && editAt === at; setEditId(same ? null : id); setEditAt(same ? null : at); };
 
   // KEEP AS USUAL (VALIDATION-LOG 10/27): one card, only when this week's amounts differ
   // from the items' usual ones. Nothing is pre-ticked (most changes are one-offs).
@@ -281,17 +282,21 @@ function PlanConfirm({ headSlot, onOpenMeal, onOpenItem, registerHeld, inFlow, r
   // Subline: "×2 meals" for a shared item; in A–Z, "for <meal>" when one planned meal needs it.
   const usedBy = {};
   plannedMeals.forEach(m => (m.ingredients || []).forEach(id => { (usedBy[id] = usedBy[id] || []).push(m.name); }));
-  // A Buy type changed this week adds "<type> from next week" (brief §5, 11/25).
-  const subOf = (ing, flat) => [multiMeal[ing.id] ? `×${multiMeal[ing.id]} meals`
+  // A Buy type changed this week adds "<type> from next week" (brief §5, 11/25). An Always buy or
+  // staple row repeated in a By meal group leads with its type ("Staple · ×2 meals"; 12/1).
+  const subOf = (ing, flat, repeat) => [repeat ? (ing.tier === "always" ? "Always buy" : "Staple") : null,
+    multiMeal[ing.id] ? `×${multiMeal[ing.id]} meals`
     : flat && ing.tier === "specialty" && (usedBy[ing.id] || []).length === 1 ? `for ${usedBy[ing.id][0]}` : null,
     ing.nextBuy ? `${ing.nextBuy.toLowerCase()} from next week` : null].filter(Boolean).join(" · ") || null;
 
   // One row for every list (by meal, A–Z, skipped). Checked = ordering; an unchecked row stays
   // exactly where it is, dimmed, so it can be re-decided in context. The ⋯ panel belongs to
-  // its row: the line between items runs under the panel.
-  const ItemRow = ({ ing, flat }) => {
+  // its row: the line between items runs under the panel. `at` names the row's group, so an item
+  // repeated in several By meal groups opens its panel only under the row tapped (12/1).
+  const ItemRow = ({ ing, flat, repeat, at = "list" }) => {
     const on  = buying(ing);
-    const sub = subOf(ing, flat);
+    const sub = subOf(ing, flat, repeat);
+    const open = editId === ing.id && editAt === at;
     return (
       <div className="cf-item">
         <div className={on ? "cf-row" : "cf-row is-off"} onClick={() => setOrdering(ing, !on)}>
@@ -299,13 +304,13 @@ function PlanConfirm({ headSlot, onOpenMeal, onOpenItem, registerHeld, inFlow, r
           <span className="cf-text"><span className="cf-name">{ing.name}</span>{sub && <span className="cf-sub">{sub}</span>}</span>
           <span className="cf-trail" onClick={e => e.stopPropagation()}>
             <Amount ing={ing} />
-            <MoreButton open={editId === ing.id} name={ing.name} onClick={() => openPanel(ing.id)} />
+            <MoreButton open={open} name={ing.name} onClick={() => openPanel(ing.id, at)} />
           </span>
         </div>
-        {editId === ing.id && (
+        {open && (
           <div className="cf-panel">
             <ItemEditPanel ing={ing.realBuy ? { ...ing, ...ing.realBuy } : ing} onUpdate={patch => updateItem(ing.id, patch)} pending={pending} setPending={setPending}
-              onClose={extra => { applyPending(extra); setEditId(null); }} onDetails={onOpenItem ? extra => { applyPending(extra); onOpenItem(ing.id); } : null} />
+              onClose={extra => { applyPending(extra); setEditId(null); setEditAt(null); }} onDetails={onOpenItem ? extra => { applyPending(extra); onOpenItem(ing.id); } : null} />
           </div>
         )}
       </div>
@@ -336,6 +341,33 @@ function PlanConfirm({ headSlot, onOpenMeal, onOpenItem, registerHeld, inFlow, r
   const weekStart = activePlan?.weekStartDate;
   const nothingToBuy = (days || []).flatMap((d, i) => (mealPlan[d] || []).map(n => ({ d, i, name: n.trim(), meal: meals.find(m => m.name === n) })))
     .filter(x => x.meal && !(x.meal.ingredients || []).length && !notHomeCooked(x.meal));
+  // By meal as a completeness check (brief §5, 12/1; board "Confirm › By meal"). One group per
+  // home-cooked meal with ingredients, in cooking order, under its first day ("Chili · Tue, Fri").
+  // Rows: every ingredient of the meal on the order when you arrived, whatever its type (Always buy
+  // and staple rows repeat with their type as a subline; the same item and decision, counted
+  // once). Note: the meal's other ingredients, fixed on arrival like the rows. Items in Added stay
+  // only there. Display only: the order text, count and cart check read allNeeded as before.
+  const byName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+  const wdOf = i => weekStart ? new Date(addDaysISO(weekStart, i) + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" }) : (days || [])[i];
+  const mealGroups = [];
+  (days || []).forEach((d, i) => (mealPlan[d] || []).forEach(n => {
+    const meal = meals.find(m => m.name === n);
+    if (!meal || !(meal.ingredients || []).length) return;
+    // Bought meals and leftovers get no group, unless something of theirs is on the order
+    // (it would otherwise vanish from By meal); then rows only, no note.
+    if (notHomeCooked(meal) && !meal.ingredients.some(id => arrival.listed.has(id) && !isAdded(id))) return;
+    const g = mealGroups.find(x => x.meal.id === meal.id);
+    if (g) { if (!g.days.includes(wdOf(i))) g.days.push(wdOf(i)); return; }
+    mealGroups.push({ meal, days: [wdOf(i)] });
+  }));
+  mealGroups.forEach(g => {
+    const ids  = new Set(g.meal.ingredients);
+    const mine = ingredients.filter(i => ids.has(i.id) && !isAdded(i.id));
+    const on   = mine.filter(inArrival);
+    g.rows = [...on.filter(i => i.tier === "specialty"), ...on.filter(i => i.tier !== "specialty")];
+    g.notOrdering = notHomeCooked(g.meal) ? [] : mine.filter(i => !inArrival(i)).sort(byName);
+  });
+  const shownGroups = mealGroups.filter(g => g.rows.length || g.notOrdering.length);
   const addItem = () => { const v = newItem.trim(); if (v) { setAddedItems(prev => [...prev, v]); setNewItem(""); } };
   // "+ Add an item" searches the Library as you type (brief §5, 11/25): a match adds the real
   // item to Added; one already being bought reads "Already on the list · <place>"; below the
@@ -391,12 +423,12 @@ function PlanConfirm({ headSlot, onOpenMeal, onOpenItem, registerHeld, inFlow, r
         {view === "meal" ? <>
           {alwaysNeeded.length > 0 && <CfGroup label="Always buy">{alwaysNeeded.map(i => <ItemRow key={i.id} ing={i} />)}</CfGroup>}
           {stapleNeeded.length > 0 && <CfGroup label="Staples">{stapleNeeded.map(i => <ItemRow key={i.id} ing={i} />)}</CfGroup>}
-          {plannedMeals.map(meal => {
-            // The meal-specific buy: specialty items on the list when you arrived (always and
-            // staple items have their own groups above).
-            const ings = ingredients.filter(i => (meal.ingredients || []).includes(i.id) && inArrival(i) && i.tier === "specialty");
-            return ings.length ? <CfGroup key={meal.id} label={meal.name}>{ings.map(i => <ItemRow key={i.id} ing={i} />)}</CfGroup> : null;
-          })}
+          {shownGroups.map(g => (
+            <CfGroup key={g.meal.id} label={`${g.meal.name} · ${g.days.join(", ")}`}>
+              {g.rows.map(i => <ItemRow key={i.id} ing={i} repeat={i.tier !== "specialty"} at={g.meal.id} />)}
+              {g.notOrdering.length > 0 && <p className="cf-note"><strong>Not ordering:</strong> {g.notOrdering.map(i => i.name).join(", ")}</p>}
+            </CfGroup>
+          ))}
           {(addedReal.length > 0 || addedItems.length > 0) && <CfGroup label="Added">
             {addedReal.map(i => <ItemRow key={i.id} ing={i} />)}
             {addedItems.map((item, idx) => <AddedRow key={idx} item={item} />)}
