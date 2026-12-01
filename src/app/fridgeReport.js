@@ -267,11 +267,35 @@ function buildFridgeReportHTML(db) {
     font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;
     font-size:11.5px;letter-spacing:1px;color:var(--soft);font-weight:600;}
 
+  /* Print is compact so the report fits two pages (printed two to a sheet): Safari
+     doesn't give a third page to content that runs past the end, it cuts it off. */
   @media print{
-    @page{margin:14mm;}
+    @page{margin:10mm;}
     html,body{background:#fff;}
     .wrap{max-width:100%;padding:0;}
-    .day{break-inside:avoid;}
+    header{padding-bottom:7px;margin-bottom:0;}
+    .eyebrow{font-size:9.5px;margin-bottom:2px;}
+    h1{font-size:23px;}
+    .day{break-inside:avoid;padding:7px 2px 6px;}
+    .dayhead{margin-bottom:1px;}
+    .dow{font-size:11px;}
+    .pickup{font-size:9.5px;padding:0 4px;}
+    .here{font-size:10.5px;line-height:1.3;}
+    .meals{font-size:16.5px;line-height:1.2;}
+    .meal-tbd{font-size:15px;}
+    .meta{margin-top:2px;gap:1px;}
+    .row{font-size:11px;line-height:1.3;gap:6px;}
+    .row .ic{font-size:10px;line-height:1.3;}
+    .leftovers{margin-top:10px;}
+    .lo-title{font-size:11px;padding-top:9px !important;padding-bottom:1px !important;}
+    .lo-day{grid-template-columns:12px 34px 1fr;column-gap:6px;padding-top:4px;}
+    .box{width:12px;height:12px;margin-top:2px;font-size:10px;}
+    .lo-date{font-size:9.5px;padding-top:1px;}
+    .lo-body{line-height:1.25;padding-left:4px;}
+    .lo-main{font-size:13px;}
+    .lo-sides{font-size:11px;}
+    .lo-line{height:9px;}
+    footer{margin-top:10px;font-size:9.5px;}
   }
   @media (prefers-reduced-motion:no-preference){
     .day{animation:rise .5s ease both;}
