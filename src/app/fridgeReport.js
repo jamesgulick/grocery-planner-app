@@ -270,9 +270,9 @@ function buildFridgeReportHTML(db) {
   /* Print is compact so the report fits two pages (printed two to a sheet): Safari
      doesn't give a third page to content that runs past the end, it cuts it off. */
   @media print{
-    @page{margin:10mm;}
+    @page{margin:0;}
     html,body{background:#fff;}
-    .wrap{max-width:100%;padding:0;}
+    .wrap{max-width:100%;padding:4mm 5mm;}
     header{padding-bottom:7px;margin-bottom:0;}
     .eyebrow{font-size:9.5px;margin-bottom:2px;}
     h1{font-size:23px;}
@@ -286,7 +286,7 @@ function buildFridgeReportHTML(db) {
     .meta{margin-top:2px;gap:1px;}
     .row{font-size:11px;line-height:1.3;gap:6px;}
     .row .ic{font-size:10px;line-height:1.3;}
-    .leftovers{margin-top:10px;}
+    .leftovers{margin-top:0;break-before:page;page-break-before:always;}
     .lo-title{font-size:11px;padding-top:9px !important;padding-bottom:1px !important;}
     .lo-day{grid-template-columns:12px 34px 1fr;column-gap:6px;padding-top:4px;}
     .box{width:12px;height:12px;margin-top:2px;font-size:10px;}
