@@ -183,7 +183,8 @@ src/ingredientMatch.js       ← the one text→ingredient matcher (recipe paste
 src/mealRename.js            ← renames a meal everywhere plans and history name it; not engine
 src/main.jsx                 ← mounts <App/> to #root
 src/index.css                ← base styles
-index.html                   ← Vite entry
+index.html                   ← Vite entry (icons + Home Screen title "Planner" in its head)
+public/                      ← copied to the site root as is: apple-touch-icon.png (180), icon-512.png
 vite.config.js               ← React plugin + relative base
 .github/workflows/deploy.yml ← Pages CI (production at /; dormant /preview/, /v2/, /v1/ steps, see above)
 .github/workflows/preview-trigger.yml ← a push to the (now deleted) preview branch re-runs the main deploy
@@ -407,7 +408,7 @@ Before any `git add`, commit, or push, ask of every file: **does the running app
 this to build and serve?** If no, it does not go in the repo — add it to `.gitignore`
 instead and leave it on disk as a working file.
 
-**Belongs in the repo:** `src/`, `index.html`, `package.json`, `package-lock.json`,
+**Belongs in the repo:** `src/`, `index.html`, `public/` (the Home Screen and tab icons), `package.json`, `package-lock.json`,
 `vite.config.js`, `.github/workflows/` (deploy + preview trigger), `.gitignore`,
 `.gitattributes`, `LICENSE`, `README.md`, this file. The engine ships as
 `src/engine/composeWeek.js` and `src/engine/assembleInputs.js`; its harness, adapter
