@@ -364,7 +364,8 @@ function PlanConfirm({ headSlot, onOpenMeal, onOpenItem, registerHeld, inFlow, r
     const ids  = new Set(g.meal.ingredients);
     const mine = ingredients.filter(i => ids.has(i.id) && !isAdded(i.id));
     const on   = mine.filter(inArrival);
-    g.rows = [...on.filter(i => i.tier === "specialty"), ...on.filter(i => i.tier !== "specialty")];
+    // Two parts, each A–Z by name (12/1): the meal's own As needed items, then the repeats.
+    g.rows = [...on.filter(i => i.tier === "specialty").sort(byName), ...on.filter(i => i.tier !== "specialty").sort(byName)];
     g.notOrdering = notHomeCooked(g.meal) ? [] : mine.filter(i => !inArrival(i)).sort(byName);
   });
   const shownGroups = mealGroups.filter(g => g.rows.length || g.notOrdering.length);
