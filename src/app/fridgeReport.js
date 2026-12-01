@@ -117,7 +117,8 @@ function fridgeReportMainAndSides(plan, key, names, ix) {
 
 // A checkbox marks a dish as available in the fridge: today on, they're ticked by hand
 // as they're cooked; the days before today are cooked already, so they print ticked.
-function fridgeReportLeftoverColumn(title, days, ix, checked) {
+// Returns one cell's HTML per planned day.
+function fridgeReportLeftoverCells(days, ix, checked) {
   const rows = days.filter(d => d.names.length).map(({ plan, key, iso, names }) => {
     const { main, sides } = fridgeReportMainAndSides(plan, key, names, ix);
     const dow = new Date(iso + "T00:00:00").toLocaleDateString(undefined, { weekday:"short" });
@@ -130,12 +131,23 @@ function fridgeReportLeftoverColumn(title, days, ix, checked) {
         '</div>' +
         '<div class="lo-line"></div>' +
       '</div>';
-  }).join("");
+  });
+  return rows.length ? rows : ['<div class="lo-none">Nothing planned</div>'];
+}
+
+// The two lists side by side as one table, a row per pair of entries: Safari splits a
+// table between rows across printed pages, where it clips a grid or a block it can't fit.
+function fridgeReportLeftoversHTML(before, ahead, ix) {
+  const left = fridgeReportLeftoverCells(before, ix, true);
+  const right = fridgeReportLeftoverCells(ahead, ix);
+  let body = "";
+  for (let i = 0; i < Math.max(left.length, right.length); i++)
+    body += '<tr><td>' + (left[i] || '') + '</td><td>' + (right[i] || '') + '</td></tr>';
   return '' +
-    '<div class="lo-col">' +
-      '<div class="lo-title">' + fridgeReportEsc(title) + '</div>' +
-      (rows || '<div class="lo-none">Nothing planned</div>') +
-    '</div>';
+    '<table class="leftovers">' +
+      '<thead><tr><th class="lo-title">Last week&rsquo;s leftovers</th><th class="lo-title">This week&rsquo;s leftovers</th></tr></thead>' +
+      '<tbody>' + body + '</tbody>' +
+    '</table>';
 }
 
 // Every day from today (dinner tonight first) through the last planned day of the
@@ -163,11 +175,7 @@ function buildFridgeReportHTML(db) {
     ? ahead.map(d => fridgeReportBuildDay(d.iso, d.names, d.note, ix, pickups.has(d.iso))).join("")
     : '<section class="day"><div class="meals"><span class="meal-tbd">Nothing planned from today</span></div></section>';
 
-  const leftoversHTML =
-    '<section class="leftovers">' +
-      fridgeReportLeftoverColumn("Last week's leftovers", before, ix, true) +
-      fridgeReportLeftoverColumn("This week's leftovers", ahead, ix) +
-    '</section>';
+  const leftoversHTML = fridgeReportLeftoversHTML(before, ahead, ix);
 
   const rangeHTML = ahead.length ? fridgeReportRange(today, ahead[ahead.length - 1].iso) : "";
 
@@ -228,11 +236,14 @@ function buildFridgeReportHTML(db) {
   .pnote{color:var(--note);}
   .pnote .ic{color:var(--note);}
 
-  .leftovers{margin-top:28px;padding-top:20px;border-top:2px solid var(--ink);
-    display:grid;grid-template-columns:1fr 1fr;gap:0 24px;}
+  .leftovers{width:100%;margin-top:28px;border-top:2px solid var(--ink);
+    border-collapse:collapse;table-layout:fixed;}
+  .leftovers th, .leftovers td{width:50%;vertical-align:top;padding:0 12px 0 0;text-align:left;}
+  .leftovers th + th, .leftovers td + td{padding:0 0 0 12px;}
+  .leftovers tr{break-inside:avoid;page-break-inside:avoid;}
   .lo-title{font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;
     font-size:12.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;
-    color:var(--note);margin-bottom:4px;}
+    color:var(--note);padding-top:20px !important;padding-bottom:4px !important;}
   .lo-day{display:grid;grid-template-columns:14px 40px 1fr;column-gap:8px;
     align-items:start;padding-top:9px;break-inside:avoid;}
   .box{align-self:start;margin-top:3px;width:14px;height:14px;border:1.5px solid var(--ink);
@@ -261,9 +272,6 @@ function buildFridgeReportHTML(db) {
     html,body{background:#fff;}
     .wrap{max-width:100%;padding:0;}
     .day{break-inside:avoid;}
-    .leftovers{display:block;break-inside:avoid;page-break-inside:avoid;}
-    .lo-col{display:inline-block;vertical-align:top;width:calc(50% - 12px);}
-    .lo-col + .lo-col{margin-left:24px;}
   }
   @media (prefers-reduced-motion:no-preference){
     .day{animation:rise .5s ease both;}
