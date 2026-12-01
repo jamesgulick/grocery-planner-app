@@ -261,6 +261,9 @@ function buildFridgeReportHTML(db) {
     html,body{background:#fff;}
     .wrap{max-width:100%;padding:0;}
     .day{break-inside:avoid;}
+    .leftovers{display:block;break-inside:avoid;page-break-inside:avoid;}
+    .lo-col{display:inline-block;vertical-align:top;width:calc(50% - 12px);}
+    .lo-col + .lo-col{margin-left:24px;}
   }
   @media (prefers-reduced-motion:no-preference){
     .day{animation:rise .5s ease both;}
