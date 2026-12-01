@@ -198,20 +198,26 @@ function PlanConfirm({ headSlot, onOpenMeal, onOpenItem, registerHeld, inFlow, r
   };
 
   // Sending (decided 11/16): every Sparky button opens the share sheet with its text, called
-  // straight from the tap. A row is sent only when the share completes (a cancel leaves it next
-  // up); with no share sheet, or a share error other than a cancel, it copies and counts as sent.
+  // straight from the tap. The cart check is sent only when the share completes (a cancel leaves
+  // it unsent); with no share sheet, or a share error other than a cancel, it copies and counts
+  // as sent. The Send to Sparky rows (12/1) count as sent on the tap itself, a cancel included:
+  // on an iPhone Home Screen app the share's result often never comes back (iOS pauses or reloads
+  // the app while Sparky is pasted into) or comes back as a cancel, so waiting for it marked nothing.
   // What was sent is kept on the plan (orderSent: one key per text) so the ✓ survives the
-  // Confirm ↔ Order mounts and drops off by itself when a batch's text changes.
+  // Confirm ↔ Order mounts and drops off by itself when a batch's text changes. The mark is
+  // written onto the newest saved DB, since a share can finish long after the tap.
   const textKey  = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
   const orderSent = activePlan?.orderSent || [];
   const isSent    = text => orderSent.includes(textKey(text));
   const markSent  = text => {
-    const plan = getActivePlan(db);
+    const cur  = latestDB() || db;
+    const plan = getActivePlan(cur);
     const key  = textKey(text);
     if (!plan || (plan.orderSent || []).includes(key)) return;
-    persistDB(writeActivePlan(db, { ...plan, orderSent: [...(plan.orderSent || []), key] }), { background: true });
+    persistDB(writeActivePlan(cur, { ...plan, orderSent: [...(plan.orderSent || []), key] }), { background: true });
   };
-  const sendText = async text => {
+  const sendText = async (text, { markOnTap = false } = {}) => {
+    if (markOnTap) markSent(text);
     if (navigator.share) {
       try { await navigator.share({ text }); markSent(text); setManualBatch(null); return; }
       catch (e) { if (e?.name === "AbortError") return; }
@@ -451,7 +457,7 @@ function PlanConfirm({ headSlot, onOpenMeal, onOpenItem, registerHeld, inFlow, r
               const done   = isSent(row.text);
               const isNext = row.key === nextRow;
               return (
-                <button key={row.key} type="button" aria-label={`Share ${row.label}`} onClick={() => sendText(row.text)}
+                <button key={row.key} type="button" aria-label={`Share ${row.label}`} onClick={() => sendText(row.text, { markOnTap: true })}
                   className={done ? "ord-row is-sent" : isNext ? "ord-row is-next" : "ord-row"}>
                   <span className="cf-text">
                     <span className="ord-label">{row.label}</span>
