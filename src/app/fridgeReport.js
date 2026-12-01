@@ -1,27 +1,46 @@
 // Split verbatim from grocery-app.jsx in polish Phase 1.5; see CLAUDE.md's file map.
-import { extraDaysOf, isExtraDay, pickupDateOf, weekDates } from "../engine/assembleInputs.js";
-import { planDays } from "./globals.js";
-import { getActivePlan } from "./plans.js";
+import { extraDaysOf, pickupDateOf, weekDates } from "../engine/assembleInputs.js";
+import { addDaysISO, todayLocalISO } from "./globals.js";
 
 // ── Fridge report ────────────────────────────────────────────────────────────
-// Ported from the standalone build-plan-page.js generator, with three changes:
-// the title/footer are sanitized for the public repo (no surname), day order
-// comes from getWeekFromDate (this app's real ordering source) instead of the
-// generator's shoppingDay-based weekOrder, and a "next week" teaser section is
-// appended when plans.next has any planned meals. Built as a plain string —
-// unlike the standalone script, the app already has the data in hand, so there's
-// no need to embed a DB blob and re-render client-side.
-const FRIDGE_REPORT_DOW_FULL = { Sun:"Sunday", Mon:"Monday", Tue:"Tuesday", Wed:"Wednesday", Thu:"Thursday", Fri:"Friday", Sat:"Saturday" };
+// Ported from the standalone build-plan-page.js generator (title/footer sanitized
+// for the public repo). Since 12/1 it prints every day from today on, running from
+// the current plan straight into the next one, rather than one plan's week. Built
+// as a plain string from data the app already holds.
 
 function fridgeReportEsc(s) {
   return String(s == null ? "" : s).replace(/[&<>]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;" }[c]));
 }
 
-function fridgeReportFmtDate(iso) {
-  if (!iso) return "";
-  const d = new Date(iso + (iso.length <= 10 ? "T00:00:00" : ""));
-  if (isNaN(d)) return iso;
-  return d.toLocaleDateString(undefined, { weekday:"long", month:"long", day:"numeric", year:"numeric" });
+const fridgeReportDate = (iso, opts) => new Date(iso + "T00:00:00").toLocaleDateString(undefined, opts);
+
+// "Dec 1 – 9", or "Nov 28 – Dec 4" across a month.
+function fridgeReportRange(from, to) {
+  const a = fridgeReportDate(from, { month:"short", day:"numeric" });
+  if (from === to) return a;
+  const sameMonth = from.slice(0, 7) === to.slice(0, 7);
+  return a + " – " + fridgeReportDate(to, sameMonth ? { day:"numeric" } : { month:"short", day:"numeric" });
+}
+
+// Every date any plan covers (archived weeks, current, next) → { plan, key, iso, names, note }.
+// A date in two weeks belongs to the later-starting one, as in resolvePlanForDate.
+function fridgeReportDayIndex(db) {
+  const weeks = [...(db.planTail || []), db.plans?.current, db.plans?.next]
+    .filter(w => w?.weekStartDate)
+    .sort((a, b) => (a.weekStartDate < b.weekStartDate ? -1 : a.weekStartDate > b.weekStartDate ? 1 : 0));
+  const byIso = {};
+  for (const plan of weeks) {
+    const mp = plan.mealPlan || plan.meals || {};
+    for (const [key, iso] of Object.entries(weekDates(plan.weekStartDate, extraDaysOf(plan)))) {
+      byIso[iso] = {
+        plan, key, iso,
+        names: (mp[key] || []).map(s => String(s).trim()).filter(Boolean),
+        // Calendar sync starts a note with its date ("12/1: …"); the heading already shows it.
+        note: String(plan.dayNotes?.[key] || "").trim().replace(/^\d{1,2}\/\d{1,2}\s*:\s*/, ""),
+      };
+    }
+  }
+  return byIso;
 }
 
 // "Nov 16" for a day heading; "11/16" for a leftovers row.
@@ -40,7 +59,7 @@ function fridgeReportMealIndex(meals) {
   return ix;
 }
 
-function fridgeReportBuildDay(dow, iso, names, dayNote, ix) {
+function fridgeReportBuildDay(iso, names, dayNote, ix, isPickup) {
   const defs = names.map(n => ix[String(n).trim().toLowerCase()]);
 
   const title = !names.length
@@ -60,32 +79,23 @@ function fridgeReportBuildDay(dow, iso, names, dayNote, ix) {
     }
   });
 
-  const date = iso ? '<span class="dowdate"> &middot; ' + fridgeReportEsc(fridgeReportMonthDay(iso)) + '</span>' : '';
+  const date = '<span class="dowdate"> &middot; ' + fridgeReportEsc(fridgeReportMonthDay(iso)) + '</span>';
+  const pickup = isPickup ? '<span class="pickup">Pickup</span>' : '';
   const here = dayNote ? '<div class="here">' + fridgeReportEsc(dayNote) + '</div>' : '';
 
   return '' +
     '<section class="day">' +
-      '<div class="dayhead"><span class="dow">' + fridgeReportEsc(FRIDGE_REPORT_DOW_FULL[dow] || dow) + date + '</span>' + here + '</div>' +
+      '<div class="dayhead"><span class="dow">' + fridgeReportEsc(fridgeReportDate(iso, { weekday:"long" })) + date + '</span>' + pickup + here + '</div>' +
       '<div class="meals">' + title + '</div>' +
       (rows ? '<div class="meta">' + rows + '</div>' : '') +
     '</section>';
 }
 
 // ── Leftovers lists ──────────────────────────────────────────────────────────
-// Two pen-and-paper lists at the end of the report: last week's and this week's
-// meals, one row per planned day (date order), each with a checkbox, the main in
-// bold, its sides, and two blank lines to write on. Nothing here is tracked: it's
-// checked off and crossed out by hand on the printout.
-
-// A plan's planned days in date order: [{ key, iso, names }]. Empty days are left out.
-function fridgeReportPlannedDays(plan) {
-  if (!plan?.weekStartDate) return [];
-  const mp = plan.mealPlan || plan.meals || {};
-  return Object.entries(weekDates(plan.weekStartDate, extraDaysOf(plan)))
-    .map(([key, iso]) => ({ key, iso, names: (mp[key] || []).map(s => String(s).trim()).filter(Boolean) }))
-    .filter(x => x.names.length)
-    .sort((a, b) => (a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : 0));
-}
+// Two pen-and-paper lists at the end of the report: the 7 days before today, and
+// today on (the report's own days), one row per planned day in date order, each with
+// a checkbox, the main in bold, its sides, and a line to write on. Nothing here is
+// tracked: it's checked off and crossed out by hand on the printout.
 
 // "Sides: rice, slaw" in a meal's notes. The list ends at a line break, ";" or ".".
 function fridgeReportNoteSides(meal) {
@@ -105,20 +115,10 @@ function fridgeReportMainAndSides(plan, key, names, ix) {
   return { main, sides };
 }
 
-// The week before the printed one: the latest plan (archived, current or next) that starts earlier.
-function fridgeReportPreviousWeek(db, printed) {
-  const start = printed?.weekStartDate;
-  if (!start) return null;
-  return [...(db.planTail || []), db.plans?.current, db.plans?.next]
-    .filter(w => w && w !== printed && w.weekStartDate && w.weekStartDate < start)
-    .sort((a, b) => (a.weekStartDate < b.weekStartDate ? -1 : a.weekStartDate > b.weekStartDate ? 1 : 0))
-    .pop() || null;
-}
-
-// A checkbox marks a dish as available in the fridge: this week's are ticked by hand
-// as they're cooked; last week's are all available already, so they print ticked.
-function fridgeReportLeftoverColumn(title, plan, ix, checked) {
-  const rows = fridgeReportPlannedDays(plan).map(({ key, iso, names }) => {
+// A checkbox marks a dish as available in the fridge: today on, they're ticked by hand
+// as they're cooked; the days before today are cooked already, so they print ticked.
+function fridgeReportLeftoverColumn(title, days, ix, checked) {
+  const rows = days.filter(d => d.names.length).map(({ plan, key, iso, names }) => {
     const { main, sides } = fridgeReportMainAndSides(plan, key, names, ix);
     const dow = new Date(iso + "T00:00:00").toLocaleDateString(undefined, { weekday:"short" });
     return '' +
@@ -138,54 +138,38 @@ function fridgeReportLeftoverColumn(title, plan, ix, checked) {
     '</div>';
 }
 
-// Prints whichever week the WeekSelector shows (SPEC-active-plan-app-wide.md)
-// — the printable form of the Tonight tab's MEAL SCHEDULE card.
+// Every day from today (dinner tonight first) through the last planned day of the
+// current and next plans, in date order. Days between planned ones print as "Not
+// planned yet"; trailing unplanned days are left off.
 function buildFridgeReportHTML(db) {
   const ix = fridgeReportMealIndex(db.meals);
+  const today = todayLocalISO();
+  const byIso = fridgeReportDayIndex(db);
 
-  const printedPlan = getActivePlan(db);
-  const mp    = printedPlan?.mealPlan || printedPlan?.meals || {};
-  const notes = printedPlan?.dayNotes || {};
-  const { days: order, daysFull: orderFull } = planDays(printedPlan, db.settings?.shoppingDay);
+  const lastPlanned = Object.values(byIso)
+    .filter(d => d.iso >= today && d.names.length)
+    .reduce((m, d) => (d.iso > m ? d.iso : m), "");
+  const ahead = [];
+  for (let iso = today; lastPlanned && iso <= lastPlanned; iso = addDaysISO(iso, 1)) {
+    ahead.push(byIso[iso] || { plan: null, key: null, iso, names: [], note: "" });
+  }
+  const before = [];
+  for (let n = 7; n >= 1; n--) { const iso = addDaysISO(today, -n); if (byIso[iso]) before.push(byIso[iso]); }
 
-  const dates = printedPlan?.weekStartDate ? weekDates(printedPlan.weekStartDate, extraDaysOf(printedPlan)) : {};
-  const daysHTML = order.map((d, i) => {
-    const names = (mp[d] || []).map(s => String(s).trim()).filter(Boolean);
-    return fridgeReportBuildDay(isExtraDay(d) ? orderFull[i] : d, dates[d], names, (notes[d] || "").trim(), ix);
-  }).join("");
+  // The pickup reads from each plan's pickupDate (RULING 15), absent = its first day.
+  const pickups = new Set([db.plans?.current, db.plans?.next].filter(p => p?.weekStartDate).map(pickupDateOf).filter(Boolean));
+
+  const daysHTML = ahead.length
+    ? ahead.map(d => fridgeReportBuildDay(d.iso, d.names, d.note, ix, pickups.has(d.iso))).join("")
+    : '<section class="day"><div class="meals"><span class="meal-tbd">Nothing planned from today</span></div></section>';
 
   const leftoversHTML =
     '<section class="leftovers">' +
-      fridgeReportLeftoverColumn("Last week's leftovers", fridgeReportPreviousWeek(db, printedPlan), ix, true) +
-      fridgeReportLeftoverColumn("This week's leftovers", printedPlan, ix) +
+      fridgeReportLeftoverColumn("Last week's leftovers", before, ix, true) +
+      fridgeReportLeftoverColumn("This week's leftovers", ahead, ix) +
     '</section>';
 
-  const weekOf = printedPlan?.weekStartDate || "";
-  // The pickup reads from the plan's pickupDate (RULING 15), absent = its first day.
-  const pickup = pickupDateOf(printedPlan);
-  const weekOfHTML = weekOf ? "Week of " + fridgeReportFmtDate(weekOf) + (pickup ? " · Pickup " + new Date(pickup + "T00:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) : "") : "";
-
-  // Only tease "next week" when the printed plan IS current and a next plan
-  // exists beyond it — if the printed plan is already next, there's nothing
-  // further ahead to tease.
-  const nextPlan = (printedPlan === db.plans?.current) ? (db.plans?.next || null) : null;
-  let teaserHTML = "";
-  if (nextPlan) {
-    const npMp = nextPlan.mealPlan || nextPlan.meals || {};
-    const { days: nextOrder, daysFull: nextFull } = planDays(nextPlan, db.settings?.shoppingDay);
-    const items = nextOrder
-      .map((d, i) => ({ d: isExtraDay(d) ? nextFull[i] : d, names: (npMp[d] || []).map(s => String(s).trim()).filter(Boolean) }))
-      .filter(x => x.names.length);
-    if (items.length) {
-      teaserHTML =
-        '<section class="teaser">' +
-          '<div class="teaser-title">Meal ideas for next week</div>' +
-          '<ul class="teaser-list">' +
-            items.map(x => '<li><b>' + fridgeReportEsc(FRIDGE_REPORT_DOW_FULL[x.d] || x.d) + '</b>: ' + fridgeReportEsc(x.names.join(", ")) + '</li>').join("") +
-          '</ul>' +
-        '</section>';
-    }
-  }
+  const rangeHTML = ahead.length ? fridgeReportRange(today, ahead[ahead.length - 1].iso) : "";
 
   const stamp = "Updated " + new Date().toLocaleDateString(undefined, { month:"short", day:"numeric" });
 
@@ -194,7 +178,7 @@ function buildFridgeReportHTML(db) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>This Week's Meal Plan</title>
+<title>Meal Plan</title>
 <style>
   :root{
     --paper:#fbf7f0; --card:#ffffff; --ink:#211d17; --soft:#4a4339;
@@ -224,6 +208,9 @@ function buildFridgeReportHTML(db) {
     color:var(--note);}
   .dow{white-space:nowrap;flex:0 0 auto;}
   .dowdate{letter-spacing:1px;}
+  .pickup{flex:0 0 auto;font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;
+    font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+    color:var(--thread-ink);border:1.5px solid var(--thread);border-radius:3px;padding:1px 5px;}
   .here{font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;
     font-size:12px;color:var(--soft);font-style:normal;font-weight:600;
     margin-left:auto;text-align:right;}
@@ -265,14 +252,6 @@ function buildFridgeReportHTML(db) {
   .lo-line{grid-column:2 / -1;height:16px;border-bottom:1px solid var(--rule);}
   .lo-none{padding-top:10px;color:var(--faint);font-style:italic;font-size:15px;}
 
-  .teaser{margin-top:28px;padding-top:20px;border-top:2px solid var(--ink);}
-  .teaser-title{font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;
-    font-size:12.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;
-    color:var(--note);margin-bottom:10px;}
-  .teaser-list{margin:0;padding-left:20px;font-size:15px;line-height:1.7;color:var(--soft);}
-  .teaser-list li{margin-bottom:4px;}
-  .teaser-list b{color:var(--ink);}
-
   footer{margin-top:34px;text-align:center;
     font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;
     font-size:11.5px;letter-spacing:1px;color:var(--soft);font-weight:600;}
@@ -296,12 +275,10 @@ function buildFridgeReportHTML(db) {
   <div class="wrap">
     <header>
       <div class="eyebrow">Dinner Plan</div>
-      <h1>This Week's Meal Plan</h1>
-      <div class="weekof">${weekOfHTML}</div>
+      <h1>${rangeHTML || "Meal Plan"}</h1>
     </header>
     <main>${daysHTML}</main>
     ${leftoversHTML}
-    ${teaserHTML}
     <footer>
       <span>${stamp}</span>
     </footer>
