@@ -114,6 +114,11 @@
   --ord-manual-h: 130px;                  /* Order: the text box when copying is blocked */
   --confirm-row-h: 60px;                  /* Confirm rows (board "Plan, confirm the order") */
   --confirm-note-size: 13.5px; --confirm-note-line: 18px;   /* By meal "Not ordering:" note (board "Confirm › By meal", 12/1) */
+  /* Plan finished celebration + the app icon C3 (board "Plan finished: a small celebration", 12/1) */
+  --icon-fork: #9CC5A8;  --icon-plate: #F4F1E8;  --icon-check: #5E9A70;
+  --cel-scrim: rgba(22, 58, 43, 0.94);
+  --cel-tile-ring: rgba(244, 241, 232, 0.18);  --cel-tile-shadow: rgba(0, 0, 0, 0.25);
+  --cel-time: 5s;            /* the board's timeline; it ends (fades to Home) at 61%, about 3s */
   --confirm-amount-w: 88px;               /* Confirm: this week's amount while editing */
   --confirm-more-w: 40px;
   --rate-name-w: 64px;                    /* the rate sheet: a person's name before their Likes · Fine · Won't eat */

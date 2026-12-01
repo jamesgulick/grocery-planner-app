@@ -1,0 +1,57 @@
+/* Plan finished: a small celebration (approved 12/1, board "Plan finished: a small celebration").
+   The board's keyframes on its 5s timeline, played once: the scrim, the app icon built in the
+   centre (tile, fork, plate, check), a fan of dots, the caption; all fade at 2.6–3.05s. Tokens only. */
+
+.cel { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 12vh; gap: 22px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cel-scrim { position: absolute; inset: 0; background: var(--cel-scrim); opacity: 0; }
+.cel-icon { position: relative; width: 132px; height: 132px; }
+.cel-tile { width: 132px; height: 132px; border-radius: 30px; background: var(--action); box-shadow: 0 0 0 1.5px var(--cel-tile-ring), 0 12px 30px var(--cel-tile-shadow); opacity: 0; }
+.cel-tile svg { display: block; overflow: visible; }
+.cel-fork { fill: var(--icon-fork); }
+.cel-plate circle { fill: var(--icon-plate); }
+.cel-chk { fill: none; stroke: var(--icon-check); stroke-width: 28; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 150; stroke-dashoffset: 0; }
+.cel-fork, .cel-plate { transform-box: view-box; }
+.cel-fork { transform-origin: 118px 268px; }
+.cel-plate { transform-origin: 310px 265px; }
+.cel-dots { position: absolute; left: 50%; top: 50%; }
+.cel-dot { position: absolute; left: 0; top: 0; border-radius: 50%; opacity: 0; }
+.cel-dot.is-big { width: 10px; height: 10px; margin: -5px 0 0 -5px; background: var(--icon-fork); }
+.cel-dot.is-small { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; background: var(--icon-plate); }
+.cel-cap { position: relative; text-align: center; color: var(--icon-plate); opacity: 0; padding: 0 var(--space-4); }
+.cel-title { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.cel-sub { font-size: 14px; opacity: 0.75; margin-top: 6px; }
+
+@keyframes cel-scrim{0.00%{opacity:0}5.00%{opacity:1}52.00%{opacity:1}61.00%{opacity:0}100.00%{opacity:0}}
+@keyframes cel-tile{0.00%{transform:scale(.4);opacity:0}3.00%{opacity:1}7.00%{transform:scale(1.04)}9.00%{transform:scale(1)}14.40%{transform:scale(1)}15.40%{transform:scale(.97)}17.20%{transform:scale(1)}19.00%{transform:scale(1)}20.00%{transform:scale(.98)}21.60%{transform:scale(1)}52.00%{transform:scale(1);opacity:1}61.00%{transform:scale(.92);opacity:0}100.00%{opacity:0}}
+@keyframes cel-fork{0.00%{transform:translateY(-40px) scale(2.2);opacity:0}8.00%{transform:translateY(-40px) scale(2.2);opacity:0}9.60%{opacity:1}14.40%{transform:translateY(0) scale(.95);opacity:1}16.40%{transform:translateY(0) scale(1)}100.00%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes cel-plate{0.00%{transform:translateY(-40px) scale(2.2);opacity:0}13.20%{transform:translateY(-40px) scale(2.2);opacity:0}14.60%{opacity:1}19.00%{transform:translateY(0) scale(.96);opacity:1}21.00%{transform:translateY(0) scale(1)}100.00%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes cel-check{0.00%{stroke-dashoffset:150}24.00%{stroke-dashoffset:150}31.00%{stroke-dashoffset:0}100.00%{stroke-dashoffset:0}}
+@keyframes cel-cap{0.00%{opacity:0;transform:translateY(8px)}28.00%{opacity:0;transform:translateY(8px)}34.00%{opacity:1;transform:translateY(0)}52.00%{opacity:1;transform:translateY(0)}61.00%{opacity:0}100.00%{opacity:0}}
+@keyframes cel-d0{0.00%{transform:translate(-67px,24px) scale(.2);opacity:0}30.00%{transform:translate(-67px,24px) scale(.2);opacity:0}31.60%{opacity:1}42.00%{transform:translate(-111px,40px) scale(1);opacity:1}50.00%{transform:translate(-122px,44px) scale(.6);opacity:0}100.00%{opacity:0}}
+@keyframes cel-d1{0.00%{transform:translate(-79px,-6px) scale(.2);opacity:0}30.00%{transform:translate(-79px,-6px) scale(.2);opacity:0}31.60%{opacity:1}42.00%{transform:translate(-132px,-10px) scale(1);opacity:1}50.00%{transform:translate(-145px,-11px) scale(.6);opacity:0}100.00%{opacity:0}}
+@keyframes cel-d2{0.00%{transform:translate(-62px,-34px) scale(.2);opacity:0}30.00%{transform:translate(-62px,-34px) scale(.2);opacity:0}31.60%{opacity:1}42.00%{transform:translate(-103px,-57px) scale(1);opacity:1}50.00%{transform:translate(-114px,-63px) scale(.6);opacity:0}100.00%{opacity:0}}
+@keyframes cel-d3{0.00%{transform:translate(-47px,-64px) scale(.2);opacity:0}30.00%{transform:translate(-47px,-64px) scale(.2);opacity:0}31.60%{opacity:1}42.00%{transform:translate(-79px,-106px) scale(1);opacity:1}50.00%{transform:translate(-87px,-116px) scale(.6);opacity:0}100.00%{opacity:0}}
+@keyframes cel-d4{0.00%{transform:translate(-15px,-69px) scale(.2);opacity:0}30.00%{transform:translate(-15px,-69px) scale(.2);opacity:0}31.60%{opacity:1}42.00%{transform:translate(-25px,-115px) scale(1);opacity:1}50.00%{transform:translate(-27px,-127px) scale(.6);opacity:0}100.00%{opacity:0}}
+@keyframes cel-d5{0.00%{transform:translate(17px,-77px) scale(.2);opacity:0}30.00%{transform:translate(17px,-77px) scale(.2);opacity:0}31.60%{opacity:1}42.00%{transform:translate(28px,-129px) scale(1);opacity:1}50.00%{transform:translate(31px,-142px) scale(.6);opacity:0}100.00%{opacity:0}}
+@keyframes cel-d6{0.00%{transform:translate(42px,-57px) scale(.2);opacity:0}30.00%{transform:translate(42px,-57px) scale(.2);opacity:0}31.60%{opacity:1}42.00%{transform:translate(70px,-95px) scale(1);opacity:1}50.00%{transform:translate(78px,-104px) scale(.6);opacity:0}100.00%{opacity:0}}
+@keyframes cel-d7{0.00%{transform:translate(69px,-38px) scale(.2);opacity:0}30.00%{transform:translate(69px,-38px) scale(.2);opacity:0}31.60%{opacity:1}42.00%{transform:translate(116px,-64px) scale(1);opacity:1}50.00%{transform:translate(127px,-70px) scale(.6);opacity:0}100.00%{opacity:0}}
+@keyframes cel-d8{0.00%{transform:translate(71px,-5px) scale(.2);opacity:0}30.00%{transform:translate(71px,-5px) scale(.2);opacity:0}31.60%{opacity:1}42.00%{transform:translate(118px,-9px) scale(1);opacity:1}50.00%{transform:translate(129px,-10px) scale(.6);opacity:0}100.00%{opacity:0}}
+@keyframes cel-d9{0.00%{transform:translate(74px,27px) scale(.2);opacity:0}30.00%{transform:translate(74px,27px) scale(.2);opacity:0}31.60%{opacity:1}42.00%{transform:translate(124px,45px) scale(1);opacity:1}50.00%{transform:translate(136px,50px) scale(.6);opacity:0}100.00%{opacity:0}}
+
+.cel .cel-scrim{animation:cel-scrim var(--cel-time) both}.cel .cel-tile{animation:cel-tile var(--cel-time) both}
+.cel .cel-fork{animation:cel-fork var(--cel-time) both}.cel .cel-plate{animation:cel-plate var(--cel-time) both}
+.cel .cel-chk{animation:cel-check var(--cel-time) both}.cel .cel-cap{animation:cel-cap var(--cel-time) both}
+.cel .d0{animation:cel-d0 var(--cel-time) ease-out both}.cel .d1{animation:cel-d1 var(--cel-time) ease-out both}
+.cel .d2{animation:cel-d2 var(--cel-time) ease-out both}.cel .d3{animation:cel-d3 var(--cel-time) ease-out both}
+.cel .d4{animation:cel-d4 var(--cel-time) ease-out both}.cel .d5{animation:cel-d5 var(--cel-time) ease-out both}
+.cel .d6{animation:cel-d6 var(--cel-time) ease-out both}.cel .d7{animation:cel-d7 var(--cel-time) ease-out both}
+.cel .d8{animation:cel-d8 var(--cel-time) ease-out both}.cel .d9{animation:cel-d9 var(--cel-time) ease-out both}
+
+/* Reduce Motion: no movement. The finished tile and caption fade in, hold about 1.2s, fade out. */
+@keyframes cel-still{0%{opacity:0}12%{opacity:1}72%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce) {
+  .cel * { animation: none !important; }
+  .cel { animation: cel-still 2s both; }
+  .cel .cel-scrim, .cel .cel-tile, .cel .cel-cap { opacity: 1; }
+  .cel .cel-dot { opacity: 0; }
+}

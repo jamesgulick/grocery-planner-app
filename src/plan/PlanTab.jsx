@@ -18,6 +18,7 @@ import { WeekStep, dayTitle } from "./WeekStep.jsx";
 import "./plan.css";
 import { latestDB } from "../app/latestDB.js";
 import { showToast } from "../ui/toast.js";
+import { celebratePlan } from "./celebrate.js";
 
 // ── PLAN TAB ───────────────────────────────────────────────────────────────────
 
@@ -236,7 +237,18 @@ function PlanTab({ db, persistDB, headerIcons, onDone, onOpenMeal: openMealPage,
   // Finish plan (Order's Next): the plan is ordered (Home reads "Ordered · pickup …"; set once,
   // later edits don't clear it, decided 11/12), then back to Home.
   // Confirm's order snapshot is saved in the same write.
-  const finishPlan = (snapshot = {}) => { saveDraft({ ...snapshot, ...(draft?.orderedAt ? {} : { orderedAt: new Date().toISOString() }) }); showToast(`${weekLabel(draft?.weekStartDate)} planned`); onDone?.(); };
+  // The first finish of a week (no orderedAt yet) plays the celebration instead of the bar, and
+  // it goes to Home as it fades (or on a tap); later finishes keep just the bar (12/1).
+  const finishPlan = (snapshot = {}) => {
+    const first = !draft?.orderedAt;
+    saveDraft({ ...snapshot, ...(first ? { orderedAt: new Date().toISOString() } : {}) });
+    const title = `${weekLabel(draft?.weekStartDate)} planned`;
+    if (!first) { showToast(title); onDone?.(); return; }
+    const dinners = days.filter(d => (mealPlan[d] || []).length).length;
+    const items = (snapshot.items || []).length + addedItems.filter(x => !addedOff.includes(x)).length;
+    const n = (k, w) => `${k} ${w}${k === 1 ? "" : "s"}`;
+    celebratePlan({ title, sub: `${n(dinners, "dinner")} · ${n(items, "item")} ordered`, onHome: () => onDone?.() });
+  };
 
   // Week sub-steps (Calendar › Who's home › Time), remembered on the plan in the background.
   const [weekSub, setWeekSub] = useState(Math.min(draft?.weekSub || 0, 2));
