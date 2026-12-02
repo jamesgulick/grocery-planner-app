@@ -273,29 +273,29 @@ function buildFridgeReportHTML(db) {
     @page{margin:0;}
     html,body{background:#fff;}
     .wrap{max-width:100%;padding:4mm 5mm;}
-    header{padding-bottom:7px;margin-bottom:0;}
-    .eyebrow{font-size:9.5px;margin-bottom:2px;}
-    h1{font-size:23px;}
-    .day{break-inside:avoid;padding:7px 2px 6px;}
-    .dayhead{margin-bottom:1px;}
-    .dow{font-size:11px;}
-    .pickup{font-size:9.5px;padding:0 4px;}
-    .here{font-size:10.5px;line-height:1.3;}
-    .meals{font-size:16.5px;line-height:1.2;}
-    .meal-tbd{font-size:15px;}
-    .meta{margin-top:2px;gap:1px;}
-    .row{font-size:11px;line-height:1.3;gap:6px;}
-    .row .ic{font-size:10px;line-height:1.3;}
+    header{padding-bottom:9px;margin-bottom:0;}
+    .eyebrow{font-size:10.5px;margin-bottom:3px;}
+    h1{font-size:26px;}
+    .day{break-inside:avoid;padding:9px 2px 8px;}
+    .dayhead{margin-bottom:2px;}
+    .dow{font-size:12px;}
+    .pickup{font-size:10px;padding:0 4px;}
+    .here{font-size:11.5px;line-height:1.3;}
+    .meals{font-size:19px;line-height:1.2;}
+    .meal-tbd{font-size:17px;}
+    .meta{margin-top:3px;gap:2px;}
+    .row{font-size:12.5px;line-height:1.3;gap:7px;}
+    .row .ic{font-size:11px;line-height:1.3;}
     .leftovers{margin-top:0;break-before:page;page-break-before:always;}
-    .lo-title{font-size:11px;padding-top:9px !important;padding-bottom:1px !important;}
-    .lo-day{grid-template-columns:12px 34px 1fr;column-gap:6px;padding-top:4px;}
-    .box{width:12px;height:12px;margin-top:2px;font-size:10px;}
-    .lo-date{font-size:9.5px;padding-top:1px;}
-    .lo-body{line-height:1.25;padding-left:4px;}
-    .lo-main{font-size:13px;}
-    .lo-sides{font-size:11px;}
-    .lo-line{height:9px;}
-    footer{margin-top:10px;font-size:9.5px;}
+    .lo-title{font-size:12px;padding-top:12px !important;padding-bottom:2px !important;}
+    .lo-day{grid-template-columns:14px 38px 1fr;column-gap:7px;padding-top:7px;}
+    .box{width:14px;height:14px;margin-top:2px;font-size:12px;}
+    .lo-date{font-size:10.5px;padding-top:1px;}
+    .lo-body{line-height:1.25;padding-left:5px;}
+    .lo-main{font-size:15px;}
+    .lo-sides{font-size:12.5px;}
+    .lo-line{height:13px;}
+    footer{margin-top:12px;font-size:10px;}
   }
   @media (prefers-reduced-motion:no-preference){
     .day{animation:rise .5s ease both;}
